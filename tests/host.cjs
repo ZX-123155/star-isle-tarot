@@ -110,8 +110,11 @@ async function testReading(frame, capture) {
   assert.ok(await action.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight), '底部操作无法滚动到可视范围');
   await action.tap();
   await frame.locator('[data-do=book]').tap();
+  await frame.locator('[data-element="2"]').tap();
+  assert.equal(await frame.locator('.library button').count(),19);
   await frame.locator('.library button').last().tap();
   await frame.locator('[data-do=return]').tap();
+  assert.equal(await frame.locator('[data-element="2"]').getAttribute('aria-pressed'),'true');
   await frame.locator('[data-do=close]').tap();
   await frame.locator('[data-do=history]').tap();
   await frame.locator('[data-record]').first().tap();

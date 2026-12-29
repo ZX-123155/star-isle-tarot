@@ -1,6 +1,6 @@
 {
   "name": "star-isle-tarot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "小小塔罗 · 五种牌阵与 78 张牌的中文解读",
   "engines": {

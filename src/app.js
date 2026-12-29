@@ -200,6 +200,7 @@ function openSheet(title, inner, type) {
 function about() {
   openSheet('关于小小塔罗', `<div class="help">
     <h3>怎么抽牌</h3><p>选择牌阵，想好一个具体问题。开始后，左右滑动牌堆，按提示点牌。也可以一次抽完。点选结果中的牌面切换解读，点牌名放大查看正逆位。用「四元素」查看分布和两张牌的关系。切换爱情、事业等主题时，牌阵保持不变。</p>
+    <h3>如何查看元素</h3><p>点「牌典」里的火、水、风、土，就能同时查看该元素的大牌和小牌。在抽牌结果中先选一张牌，点「四元素」，再选另一张牌进行对照。宫廷牌随花色，逆位保留原元素。</p>
     <h3>如何洗牌</h3><p>每次开始都用系统随机源，给 78 张牌各打四次随机分，按平均分排序。同分就重新洗牌。每张牌的正逆位独立随机决定，同一局内不会重复抽到同一张牌。</p>
     <h3>牌面与牌义</h3><p>牌面采用 Pamela Colman Smith 绘制的 1909 年韦特牌，图片来自 Taro’s Tarot。牌义参考「塔罗中国」公开资料，结合牌位编写了提问与建议。小牌逆位、情境解读和建议为原创延伸。</p>
     <p>仅供娱乐和自我梳理。牌面不预言结果，也无法替别人表达真实想法。只在本次打开期间保留最近 20 次抽牌记录。</p>
@@ -216,15 +217,22 @@ function historyPanel() {
 }
 
 let bookTab = 0;
+let bookElement = null;
 let bookScroll = 0;
 function book(restore) {
   const groups = ['大牌','权杖','圣杯','宝剑','星币'];
-  const offset = bookTab===0 ? 0 : 22 + (bookTab-1)*14;
-  const slice = CARDS.slice(offset, offset + (bookTab===0 ? 22 : 14));
+  const el = ELEMENTS[bookElement];
+  const indices = CARDS.map((_,i)=>i).filter(i=>{
+    if (el) return elementOf(i)===bookElement;
+    return bookTab===0 ? i<22 : i>=22 && elementOf(i)===bookTab-1;
+  });
   openSheet('塔罗牌典', `<nav aria-label="花色">${groups.map((g,i)=>
-    `<button data-group="${i}" aria-pressed="${i===bookTab}">${g}</button>`).join('')}</nav>
-    <div class="library">${slice.map((card,i)=>
-      `<button data-card="${offset+i}">${face({index:offset+i})}<span>${card.name}${elementTag(elementOf(offset+i))}</span></button>`).join('')}</div>`,'book');
+    `<button data-group="${i}" aria-pressed="${!el && i===bookTab}">${g}</button>`).join('')}</nav>
+    <nav class="by-element" aria-label="按元素查牌"><span>按元素</span>${ELEMENTS.map((e,i)=>
+      `<button data-element="${i}" aria-pressed="${i===bookElement}">${elementTag(i)}</button>`).join('')}</nav>
+    ${el ? `<p class="match-note">${el.sense}　·　${el.major.length} 张大牌与 14 张${el.suit}牌</p>` : ''}
+    <div class="library">${indices.map(index=>
+      `<button data-card="${index}">${face({index})}<span>${CARDS[index].name}${elementTag(elementOf(index))}</span></button>`).join('')}</div>`,'book');
   if (restore) sheet.scrollTop = bookScroll;
 }
 
@@ -270,7 +278,8 @@ document.addEventListener('click', e => {
     box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   }
   else if ('step' in d) selectSlot(Number(d.step));
-  else if ('group' in d) { bookTab = Number(d.group); book(false); }
+  else if ('group' in d) { bookTab = Number(d.group); bookElement = null; book(false); }
+  else if ('element' in d) { bookElement = Number(d.element); book(false); }
   else if ('card' in d) inspect(Number(d.card), d.side);
   else if ('record' in d) { closeSheet(); showResult(recent[Number(d.record)]); }
 });

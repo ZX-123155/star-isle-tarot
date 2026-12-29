@@ -57,12 +57,15 @@ function comparison(items, spread, base, other) {
   if (items.length===1) return '';
   const el = elementOf(item.index);
   const [type,note] = pairedElements(el,elementOf(items[other].index));
-  const description = i => spread.roles[i][0]+' · '+CARDS[items[i].index].name;
+  const description = i => `<div class="compared-card">
+    ${elementTag(elementOf(items[i].index))}
+    <span>${spread.roles[i][0]} · ${CARDS[items[i].index].name}</span>
+    <small>${items[i].reversed?'逆位':'正位'}</small></div>`;
   return `<section class="comparison">
-    <h3>${description(base)} 与哪一位对照？</h3>
+    <h3>选一个牌位，与「${spread.roles[base][0]}」对照</h3>
     <div class="compare-buttons">${items.map((c,i)=>i===base?'':`<button data-versus="${i}" aria-pressed="${i===other}">${spread.roles[i][0]}</button>`).join('')}</div>
-    <div class="relation">${elementTag(el)} × ${elementTag(elementOf(items[other].index))}<b>${type}</b></div>
-    <p>${note}</p></section>`;
+    <div class="relation" aria-live="polite">${description(base)}${description(other)}
+    <p><b>${type}</b>${note}</p></div></section>`;
 }
 
 function openElements(other) {

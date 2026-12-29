@@ -88,6 +88,14 @@ async function useSpread(page, index) {
   if (roles.length>1) {
     await page.locator('[data-versus]').first().tap();
     assert.ok((await page.locator('.relation').innerText()).length>3);
+    for (const [line, j] of [roles.length-1,0].entries()) {
+      const compared = page.locator('.compared-card').nth(line);
+      const slot = page.locator('[data-slot]').nth(j);
+      const text = await compared.innerText();
+      assert.ok(text.includes(roles[j]) && text.includes(cards[j].side));
+      assert.ok(text.includes((await slot.locator('.legend').innerText()).split(' · ')[0]));
+      assert.equal(await compared.locator('.element').innerText(),await slot.locator('.element').innerText());
+    }
   }
   if (index===3) await snap(page,'elements');
   await page.locator('[data-jump="'+(roles.length-1)+'"]').tap();
@@ -136,10 +144,41 @@ async function library(page) {
   await act(page, 'close');
 }
 
+async function browseElements(page) {
+  await act(page,'book');
+  const deck = new Set();
+  for (const [i, label] of ['火','水','风','土'].entries()) {
+    const filter = page.locator('[data-element="'+i+'"]');
+    await filter.tap();
+    assert.equal(await filter.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.book nav [aria-pressed=true]').count(),1);
+    const cards = await painted(page,'.library',i===0 ? 21 : 19);
+    assert.equal(cards.filter(c=>Number(c.id)<22).length, i===0 ? 7 : 5);
+    assert.ok((await page.locator('.library .element').allInnerTexts()).every(t=>t===label));
+    cards.forEach(c=>deck.add(c.id));
+    assert.ok(await page.locator('.book').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    if (!i) await snap(page,'element-book');
+    const target = page.locator('.library button').last();
+    await target.scrollIntoViewIfNeeded();
+    const offset = await page.locator('.book').evaluate(el=>el.scrollTop);
+    await target.tap();
+    assert.deepEqual(await painted(page,'.card-info',1),cards.slice(-1));
+    await act(page,'return');
+    assert.ok(Math.abs(await page.locator('.book').evaluate(el=>el.scrollTop)-offset)<2);
+    assert.equal(await filter.getAttribute('aria-pressed'),'true');
+  }
+  assert.equal(deck.size,78);
+  await page.locator('[data-group="0"]').tap();
+  await painted(page,'.library',22);
+  assert.equal(await page.locator('.book [data-element][aria-pressed=true]').count(),0);
+  await act(page,'close');
+}
+
 async function fullFlow(page) {
   const draws = [];
   for (let i = 0; i < spreads.length; i++) draws.push(await useSpread(page, i));
   await library(page);
+  await browseElements(page);
   await act(page, 'history');
   assert.equal(await page.locator('[data-record]').count(), 5);
   await painted(page, '.record', 5);
@@ -170,7 +209,10 @@ async function check(browser, width, height) {
     await noOverflow(page);
     await snap(page, 'home');
     if (width === 390) await fullFlow(page);
-    else await useSpread(page, 1);
+    else {
+      await useSpread(page, 1);
+      await browseElements(page);
+    }
     assert.deepEqual(errors, []);
     console.log(width + '×' + height, width===390 ? '五种牌阵、手抽与补抽、逐位解读、牌典、记录和随机源异常通过' : '离线抽牌和解读通过');
   } catch (error) {
