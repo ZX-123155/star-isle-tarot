@@ -52,9 +52,50 @@ function distribution(cards) {
   return lead+(names(0) ? names(0)+'未出现，可以把这些角度当作补充问题。' : '四种元素都有出现。');
 }
 
+// 编号沿用牌阵说明的 1 起始顺序。每组优先使用包含当前牌位的第一对。
+const PAIR_GUIDES={
+  time:[[1,2,'过去留下的影响，今天还在怎样起作用？'],[2,3,'照着现在的做法往前走，哪些方面可能变化？']],
+  body:[[1,2,'日常节奏和心情是否在相互支持？'],[2,3,'心里想要的体验和你看重的价值是否一致？']],
+  mirror:[[1,3,'双方的理解有哪些异同，还需要问清哪一点？'],[1,2,'你的表达怎样影响了最近的互动？']],
+  action:[[1,2,'选择的行动能否回应眼下的情况？'],[2,3,'可以怎样观察这一步的效果？']],
+  bond:[[1,2,'把自己的感受和对方说过的话放在一起看。'],[3,4,'这个建议能否保护双方都认可的联结？']],
+  choice:[[2,3,'两次尝试分别需要你准备什么？'],[4,5,'把两种收获放在同一时间范围里比较。'],[1,2,'从现有资源出发，哪一步最容易尝试？']],
+  inner:[[1,4,'这个行动能回应核心需要吗？'],[2,3,'手里的支持能够减轻哪一部分阻力？']],
+  celtic:[[1,2,'障碍与现状是同一件事的两面吗？'],[3,4,'什么在延续，什么正在变化？'],
+    [5,6,'说出口的目标与内心的动机是否一致？'],[7,8,'自己对角色的理解与外部反馈是否有出入？'],[9,10,'对结果的解读里，有多少是自己的期待或担忧？']],
+  star:[[1,4,'你认同的方向与已经拥有的基础如何衔接？'],[2,5,'你真正渴望的，和你表达出来的一样吗？'],
+    [3,6,'有哪些习惯反应会放大或减轻眼前的挑战？'],[1,7,'如何把自己认同的方向放进现实的取舍里？']],
+  horse:[[1,7,'从起点到可能的落点，变化最大的是哪里？'],[3,5,'对比未察觉的因素与看得见的外部条件。'],
+    [4,6,'这条建议能帮你跨过哪一部分阻碍？'],[2,4,'当前处境有哪些部分容易被误当成障碍？']],
+  relationship:[[1,2,'双方各自重视什么，哪些还需要当面确认？'],[3,4,'什么让彼此靠近，什么又让人退后？'],[5,6,'把已有的默契用在下一次互动里，会有什么变化？']],
+  love:[[1,2,'你的需要与对方明确表达的想法怎样共存？'],[3,4,'相处中哪些细节让你觉得彼此靠近？'],
+    [5,7,'这条建议照顾到最难开口的地方了吗？'],[3,6,'沿着当前的相处方式走，你愿意去往哪里？']],
+  pyramid:[[1,2,'两边的需要有哪些交集？'],[3,4,'从现在到下一阶段，两人各愿意迈出哪一步？']],
+  career:[[1,7,'目前的经验能支持你想要的职业方向吗？'],[3,6,'哪些外部资源能帮助处理当前的挑战？'],
+    [4,5,'下一项任务可以练到目标技能吗？'],[2,4,'要抓住这个机会，最值得补的是哪项技能？']],
+  decision:[[2,3,'从同一个目标看，两个前景各有什么价值？'],[4,5,'两个方案的关键条件，哪一个更容易核实？'],[1,2,'这个前景符合你最看重的标准吗？']],
+  fork:[[2,4,'横向比较两条路径各自需要的投入。'],[3,5,'如果投入相同，你更希望得到哪类结果？'],[1,2,'怎样的起步方式符合当前处境？']],
+  yesno:[[1,3,'如果这个条件改变，最初的倾向还适用吗？'],[1,2,'这个理由支持最初的倾向吗？']],
+  seasons:[[1,3,'春季的投入和秋季期待的成果能对应上吗？'],[2,4,'忙碌之后，需要怎样的休整？']],
+  chakra:[[1,2,'哪些安定的日常可以给创造力留出空间？'],[3,4,'自主决定与照顾彼此，怎样找到平衡？'],
+    [5,6,'你的表达和第一感受一致吗？'],[6,7,'眼前的感受怎样连接到长久看重的事？']],
+  planets:[[1,2,'你认同的方向与内心的感受能相互支持吗？'],[4,5,'想要的体验与实际投入是否一致？'],
+    [6,7,'拓展机会时，哪些界限值得保留？'],[1,3,'怎样把自己看重的事说明白？']]
+};
+
+function suggestedPair(s,base) {
+  if (s.roles.length===1) return null;
+  if (s.id==='year') return {index:(base+6)%12,question:'隔着半年回望，哪些主题得到延续，哪些已经转变？'};
+  const key=s.id==='time' ? ['time','body','mirror','action'][s.option||0] : s.id;
+  const [a,b,question]=PAIR_GUIDES[key].find(([a,b])=>a===base+1||b===base+1);
+  return {index:a+b-base-2,question};
+}
+
 function comparison(items, spread, base, other) {
   const item = items[base];
   if (items.length===1) return '';
+  const suggestion=suggestedPair(spread,base);
+  if(other===undefined) other=suggestion.index;
   const el = elementOf(item.index);
   const [type,note] = pairedElements(el,elementOf(items[other].index));
   const description = i => `<div class="compared-card">
@@ -65,12 +106,20 @@ function comparison(items, spread, base, other) {
     <h3>选一个牌位，与「${spread.roles[base][0]}」对照</h3>
     <div class="compare-buttons">${items.map((c,i)=>i===base?'':`<button data-versus="${i}" aria-pressed="${i===other}">${spread.roles[i][0]}</button>`).join('')}</div>
     <div class="relation" aria-live="polite">${description(base)}${description(other)}
-    <p><b>${type}</b>${note}</p></div></section>`;
+    <p><b>${type}</b>${note}</p>${other===suggestion.index ? `<p class="pair-guide">${suggestion.question}</p>` : ''}</div></section>`;
 }
 
-function openElements(other) {
+function compareWith(other) {
+  const base=Number(app.querySelector('[data-slot][aria-pressed=true]').dataset.slot);
+  const box=document.getElementById('pairing');
+  box.innerHTML=comparison(current.cards,current.layout,base,other);
+  box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  if (other===undefined) box.scrollIntoView({block:'start'});
+}
+
+function openElements() {
   const items = current.cards;
-  const s = SPREADS[current.spread];
+  const s = current.layout;
   const base = Number(app.querySelector('[data-slot][aria-pressed=true]').dataset.slot);
   const rows = countElements(items).map((positions,i) => {
     const e = ELEMENTS[i];
@@ -79,8 +128,9 @@ function openElements(other) {
       ${list||'<p>'+e.prompt+'</p>'}</div>`;
   }).join('');
   const rules = ELEMENTS.map(e=>`<p>${e.name}　${e.suit}牌组、${e.major.map(i=>CARDS[i].name).join('、')}</p>`).join('');
-  openSheet('四元素分析',`<p class="muted">${distribution(items)}</p>${rows}
-    <div id="pairing">${comparison(items,s,base,other===undefined?(base+1)%items.length:other)}</div>
+  const link=items.length>5 ? `<button class="pair-link" data-do="toPair">双牌对照 · ${s.roles[base][0]} × ${s.roles[suggestedPair(s,base).index][0]}${icon('right')}</button>` : '';
+  openSheet('四元素分析',`<p class="muted">${distribution(items)}</p>${link}${rows}
+    <div id="pairing">${comparison(items,s,base)}</div>
     <details><summary>查看 78 张牌的元素归属</summary>
     <p>每张只计一次，宫廷牌按花色，逆位保留原元素。大牌归属有不同流派，这里魔术师取风，审判取火。元素组合只提供观察角度。</p>${rules}</details>`,'elements');
 }

@@ -1,0 +1,189 @@
+/* 首页与牌阵选择 */
+.browse-line { display:flex; align-items:center; justify-content:space-between; gap:11px; color:var(--soft) }
+.browse-line>span { font-size:14px; letter-spacing:.13em; text-shadow:0 1px 3px var(--ink) }
+.browse-line:before { content:""; flex:1; height:1px; background:linear-gradient(90deg,#edc58a72,#edc58a29); order:1 }
+.browse-line button { order:2; font-size:14px; min-height:38px; color:var(--gold); gap:5px }
+.browse-line button .icon { width:16px }
+.browse-line button .icon:last-child { width:13px; margin-left:-3px }
+.browse-line b { font:500 13px/19px Georgia,serif; border:1px solid #efc08e55; border-radius:12px; padding-inline:6px; background:#23142ca8 }
+.browse-line .chosen b { background:#fed99e; color:var(--ink) }
+.controls nav { margin-top:3px }
+.home .selected { margin-block:clamp(10px,2vh,22px) }
+.view-guide { gap:12px; letter-spacing:.06em }
+.view-guide small { display:flex; gap:2px; align-items:center; color:#eac69b; font:13px/1.5 -apple-system,"Microsoft YaHei",sans-serif; letter-spacing:.03em }
+.selected .view-guide .icon { color:var(--gold); width:13px }
+.selected p { margin-top:0 }
+.selected .long-summary { letter-spacing:.01em }
+.selected .long-summary em { margin-inline:.4em }
+.gallery.arranged { width:71%; height:99% }
+.gallery.arranged i { width:calc(58% / var(--rows)) }
+.gallery.arranged.decision i { width:29% }
+.gallery.arranged.chakra { animation:none }
+.gallery.arranged.chakra i { width:8.1% }
+.gallery.arranged.chakra:before,.gallery.arranged.chakra:after {
+  content:""; position:absolute; inset:12% 57% 12% 14%; border:1px solid #deb67e70;
+  border-radius:100% 0 0 100%; border-right:none; transform:skewY(-20deg)
+}
+.gallery.arranged.chakra:after { inset:12% 14% 12% 57%; transform:rotate(180deg) skewY(-20deg) }
+.position-lines { position:absolute; inset:0; width:100%; height:100%; color:#ffcb8266; pointer-events:none }
+.gallery .position-lines { color:#ffe4ad99; filter:drop-shadow(0 0 4px #fb983d) }
+.catalog .sheet-title small { color:var(--soft); font:14px/1.3 -apple-system,"Microsoft YaHei",sans-serif; margin-left:10px }
+.catalog-tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:sticky; top:63px;
+  z-index:1; padding:5px 0 0; border-bottom:1px solid var(--rule); background:var(--sheet) }
+.catalog-tabs button { font-size:14px; color:#d7c6db; border-bottom:2px solid transparent }
+.catalog-tabs [aria-pressed=true] { border-color:var(--gold); color:var(--gold); font-weight:600 }
+.catalog-item { display:flex; width:100%; gap:12px; padding:14px 0; border-bottom:1px solid var(--rule); text-align:left;
+  min-height:80px; scroll-margin-block:118px 6px }
+.catalog-item:last-child { border-bottom:0 }
+.motif { flex:none; display:grid; place-items:center; width:48px; height:54px; border-radius:10px; color:#e8c594;
+  border:1px solid #efba572c; background:radial-gradient(ellipse at 50% 40%,#54334666,#271936) }
+.motif .layout-icon { width:39px; height:42px; margin:0; fill:#dfb86520; color:inherit }
+.catalog-item .icon { width:16px; color:var(--soft) }
+.catalog-text { flex:1; display:grid; gap:5px }
+.catalog-text strong { font-size:16px; font-weight:500; color:#fff1da }
+.catalog-text small { font-size:13px; color:var(--muted); line-height:1.45 }
+.catalog-item .count { font-size:13px; color:var(--soft); white-space:nowrap; margin-right:-6px }
+.catalog-item[aria-pressed=true] .motif { background:#503040; border-color:#d59e60; color:#ffdf98 }
+.catalog-item[aria-pressed=true] strong,.catalog-item[aria-pressed=true] .icon { color:var(--gold) }
+.catalog-options { min-height:210px }
+.guide-sample { display:flex; align-items:center; gap:15px; border-bottom:1px solid var(--rule); padding:16px 0 }
+.guide-sample .layout-icon { width:54px; height:58px; color:var(--gold); flex:none; fill:#d99a632a }
+.guide-sample b { font-size:13px; font-weight:500; color:var(--soft) }
+.guide-sample p { text-align:left; margin-top:4px; font-size:15px; line-height:1.52 }
+.mode-options,.month-start { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-top:16px }
+.mode-options button,.month-start select { flex:1; padding:0 2px; min-height:40px; font-size:14px; border:1px solid var(--rule); background:#2c1d34; border-radius:9px }
+.mode-options [aria-pressed=true] { color:var(--gold); background:#543340; border-color:var(--gold) }
+.month-start { font-size:15px; color:var(--soft) }
+.month-start select { max-width:66%; padding-inline:10px; color:var(--gold); font-size:16px }
+.how p { font-size:14px }
+.guide-role { display:flex; align-items:center; gap:10px; min-height:44px; border-bottom:1px solid var(--rule); width:100%; text-align:left; line-height:1.35; padding:6px 0 }
+.guide-role>span { flex:none; display:grid; place-items:center; height:23px; width:23px; border:1px solid #d5b88852; color:var(--gold); border-radius:50%; font:13px Georgia,serif }
+.guide-role b { font-size:14px; font-weight:500; min-width:3.5em }
+.guide-role small { flex:1; font-size:13px; color:var(--muted) }
+.guide-role .icon { width:14px; color:var(--soft) }
+.guide-footer { position:sticky; bottom:-24px; padding:14px 0; margin-bottom:-13px; background:var(--sheet) }
+.guide-footer button { height:48px; font-size:16px }
+
+/* 牌阵切换和详情 */
+.result-tools { display:flex; align-items:center; justify-content:space-between; margin:3px 0 12px; color:var(--soft); min-height:42px; scroll-margin-top:10px }
+.result-tools button,.back-layout { gap:5px; font-size:14px; color:var(--gold) }
+.result-tools .icon,.back-layout .icon { width:16px }
+.result-tools span { font-size:13px; color:var(--muted) }
+.result-tools button[data-do=switchView] { min-width:76px; border:1px solid var(--rule); background:#2b1a32bc; border-radius:20px; min-height:36px }
+.back-layout { margin:10px auto 0 }
+#reading { scroll-margin-top:12px }
+.answer { display:flex; align-items:center; justify-content:center; gap:14px; margin:0 0 12px; padding:10px; background:#271830ea; border-radius:12px; border:1px solid var(--rule) }
+.answer strong { font-size:18px; color:var(--gold) }
+.answer span { font-size:13px; color:var(--muted) }
+.mini-art { display:block; position:relative; flex:none }
+.slot-keys { display:none }
+.order { position:absolute; top:-3px; left:-13px; color:var(--gold); border-radius:12px; background:#241729; font:11px/15px Georgia,serif; min-width:17px; padding:0 2px; border:1px solid #e6b88294 }
+.across .order { top:-6px; left:-7px }
+.slot[aria-pressed=true] .order { background:var(--gold); color:#241729 }
+.mapped { --room:47px; --card:calc(var(--size) * 1.765); height:calc((var(--card) + var(--room)) * var(--rows)) }
+.mapped.rows-2 { --rows:2; --size:clamp(48px,min(16vw,8vh),80px); --room:60px }
+.mapped.rows-3 { --rows:3; --size:clamp(34px,min(11.8vw,5.8vh),63px); --room:54px }
+.mapped.rows-4 { --rows:4; --size:clamp(29px,min(10vw,4.4vh),48px) }
+.mapped.rows-7 { --rows:7; --size:clamp(25px,3.6vh,34px); --room:10px }
+.mapped .slot { width:31%; text-shadow:0 1px 5px #0e0319 }
+.mapped .role { white-space:nowrap; font-size:13px; margin:4px 0 0; gap:5px; border-radius:5px; line-height:18px; background:#1c1022bb; padding-inline:2px }
+.mapped .role .element { font-size:12px; gap:1px }
+.mapped .role svg { width:11px }
+.mapped .legend { font-size:11px; line-height:16px; border-radius:4px; padding-inline:2px; background:#1c1022bb }
+.mapped .outline { font-size:19px }
+.mapped .slot.next .role { color:var(--gold) }
+.mapped.celtic .slot,.mapped.horse .slot { width:23% }
+.layout:not(.as-list) .across .mini-art { width:var(--card); height:var(--size) }
+.layout:not(.as-list) .across .mini-art .card-face,
+.layout:not(.as-list) .across .outline { transform:rotate(90deg); position:absolute; inset:0; margin:auto }
+.layout:not(.as-list) .across .mini-art .reversed { transform:rotate(270deg) }
+.layout:not(.as-list) .across .outline { width:100%; height:100%; transform:none }
+.mapped.chakra:not(.as-list) .slot { width:100%; flex-direction:row; gap:16px }
+.mapped.chakra .legend,.mapped.chakra .role,.axis-number { flex:1; margin:0; background:none }
+.mapped.chakra .role { order:-1; justify-content:flex-end }
+.mapped.chakra .legend,.axis-number { text-align:left; font-size:13px }
+.axis-number { color:var(--soft) }
+.mapped.chakra .position-lines { stroke-width:2px }
+.mapped.chakra .order { left:-8px }
+.draw .mapped { --room:30px; margin-block:6px }
+.draw .mapped.rows-3 { --size:clamp(23px,min(10vw,4.64vh),47px); --room:36px }
+.draw .mapped.rows-4 { --size:clamp(20px,min(8.2vw,3.6vh),38px) }
+.draw .mapped.rows-7 { --size:clamp(16px,2.8vh,27px); --room:8px }
+.draw .mapped.rows-7 .slot { min-height:0 }
+.draw .mapped.rows-7 .role { margin:0 }
+.draw .mapped.rows-7 .outline { font-size:13px }
+.draw .mapped.rows-7 .order { display:none }
+.draw .mapped .order { min-width:14px; font-size:10px; line-height:13px }
+.sheet-title button:focus-visible { outline:1px solid var(--gold); outline-offset:-5px; border-radius:50% }
+.guide-role { scroll-margin-block:66px 8px }
+.element-row button,.compare-buttons button { scroll-margin-top:66px }
+#pairing { scroll-margin-top:77px }
+.pair-link { color:var(--gold); font-size:14px; border-bottom:1px solid var(--rule); width:100%; justify-content:space-between }
+.pair-link svg { width:14px }
+.relation .pair-guide { color:#f6d39a; font-size:14px; padding-left:11px; border-left:2px solid #af815d; margin-top:12px }
+
+.layout.as-list { height:auto; display:flex; flex-direction:column; gap:6px }
+.as-list .position-lines,.as-list .order { display:none }
+.layout.as-list .slot {
+  --size:28px; position:relative; left:auto; top:auto; width:100%; transform:none; min-height:64px;
+  display:grid; grid-template-columns:40px 1fr max-content; grid-template-rows:auto auto; align-items:center;
+  padding:8px 12px; background:#22152def; border:1px solid var(--rule); border-radius:12px; text-align:left;
+}
+.as-list .mini-art { grid-row:1 / 3; grid-column:1 }
+.layout.as-list .role { order:0; justify-self:start; grid-area:1 / 2; background:none; padding:0; margin:0; font-size:14px }
+.layout.as-list .legend { grid-area:2 / 2; background:none; padding:0; font-size:13px; justify-self:start }
+.as-list .slot-keys { display:block; grid-area:1 / 3 / 3; font-size:13px; color:var(--muted) }
+.layout.as-list .slot[aria-pressed=true] { border-color:#ffd4909c; background:#402736f2 }
+@media(max-width:418px) {
+  .celtic:not(.as-list) .legend,.horse:not(.as-list) .legend { display:none }
+  .celtic:not(.as-list) .role,.horse:not(.as-list) .role { gap:3px; font-size:12px }
+  .celtic:not(.as-list) .element svg,.horse:not(.as-list) .element svg { display:none }
+  .celtic:not(.as-list) .reversed+.order:after,.horse:not(.as-list) .reversed+.order:after { content:"逆"; padding-left:2px; font:10px sans-serif }
+  .result .layout.celtic { --room:34px }
+  .result .layout.horse { --room:42px }
+}
+@media(max-width:360px) {
+  .catalog-item { gap:8px }
+  .motif { width:40px; height:46px }
+  .motif .layout-icon { width:34px; height:36px }
+  .catalog-item .count,.catalog-text small { font-size:12px }
+  .catalog-text strong { font-size:15px }
+  .catalog-tabs button,.mode-options button { font-size:13px }
+  .view-guide { gap:8px; font-size:20px }
+  .selected h2 span { padding-left:8px }
+  .selected p { font-size:13px }
+  .selected .long-summary em { margin-inline:.24em }
+  header h1 { font-size:23px }
+  header button { letter-spacing:0 }
+  .mapped .role,.mapped.chakra .legend { font-size:12px }
+  .mapped .legend { font-size:10.5px }
+  .result-tools span { font-size:12px }
+  .guide-role { gap:7px }
+}
+@media(max-height:730px) {
+  .browse-line button,.view-guide { min-height:34px }
+  .home .selected { margin-block:10px }
+  .draw .mapped.rows-4 { --room:27px }
+  #prompt h2 { font-size:19px }
+}
+.host #app { scroll-padding-block:var(--top) var(--bottom) }
+.compact .draw .drawing { display:grid; grid-template-columns:1fr clamp(86px,26vw,114px); align-items:center; padding-bottom:4px }
+.compact .drawing .primary { grid-area:1 / 2; height:42px; min-height:42px; font-size:14px; letter-spacing:.02em }
+.compact .drawing .primary svg { display:none }
+.compact .drawing .strip { grid-area:2 / 1 / 3 / 3; padding-block:14px 8px }
+.compact .drawing .pick { width:clamp(55px,10.5vh,88px); margin-right:calc(44px - clamp(55px,10.5vh,88px)) }
+.compact .drawing .pick:last-child { margin-right:0 }
+.compact .drawing #prompt { text-align:left; grid-area:1 / 1; margin:5px 0 }
+.compact #prompt h2 { font-size:clamp(16px,4.8vw,20px) }
+.compact #prompt p { font-size:13px }
+.compact .drawing .slide-hint { grid-area:3 / 1 / 4 / 3; margin-bottom:0 }
+.compact .draw .intro { margin:2px 0 6px; font-size:13px }
+@media(max-height:610px) {
+  .host .draw .intro { display:none }
+  .draw .mapped.rows-4 { --room:25px; --size:19px }
+  .draw .mapped.rows-3 { --size:23px; --room:32px }
+  .draw .mapped.rows-7 { --size:15px; --room:6px }
+  .draw .mapped .role { line-height:16px; margin-top:3px }
+  .host .drawing .slide-hint { display:none }
+}
+

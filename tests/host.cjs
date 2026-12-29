@@ -121,6 +121,39 @@ async function testReading(frame, capture) {
   await frame.locator('#reading .detail').tap();
   assert.equal(await frame.locator('[data-do=return]').count(),0);
   await frame.locator('[data-do=close]').tap();
+  await frame.locator('header [data-do=home]').tap();
+  await frame.locator('[data-do=catalog]').tap();
+  assert.equal(await frame.locator('[data-choose]').count(),19);
+  await capture('catalog');
+  await frame.locator('[data-choose="16"]').tap();
+  await frame.locator('[data-do=guide]').tap();
+  await frame.locator('#month').selectOption('11');
+  await frame.locator('[data-do=guided]').tap();
+  await capture('annual-draw');
+  assert.ok(await auto.evaluate(async el=>{
+    const box=el.getBoundingClientRect();
+    const info=await window.xhs.miniTool.getWindowInfo();
+    return box.top>=info.menuButtons.capsule.bottom && box.bottom<=info.safeArea.bottom;
+  }),'年度补抽按钮在首次进入时应完整可见');
+  await auto.tap();
+  await frame.waitForFunction(()=>document.querySelectorAll('[data-slot] canvas[data-painted]').length===12);
+  assert.equal(await frame.locator('.scope strong').innerText(),'11月');
+  await capture('annual-result');
+  await frame.locator('[data-do=switchView]').tap();
+  await frame.locator('[data-slot="11"]').tap();
+  assert.equal(await frame.locator('.scope strong').innerText(),'10月');
+  assert.ok(await reading.evaluate(async el=>{
+    const info=await window.xhs.miniTool.getWindowInfo();
+    const y=el.getBoundingClientRect().top;
+    return y>=info.menuButtons.capsule.bottom-1 && y<innerHeight*.7;
+  }),'未滚到可见的解读区');
+  await frame.locator('[data-do=elements]').tap();
+  assert.equal(await frame.locator('[data-versus]').count(),11);
+  await frame.locator('[data-versus="9"]').tap();
+  await frame.locator('.compared-card').last().scrollIntoViewIfNeeded();
+  assert.ok((await frame.locator('.compared-card').last().innerText()).includes('8月'));
+  await capture('annual-pair');
+  await frame.locator('[data-do=close]').tap();
 }
 
 async function main() {
@@ -155,7 +188,7 @@ async function main() {
     const frame = await loadRelease(page, zip);
     await testReading(frame, capture);
     assert.deepEqual(errors, []);
-    console.log('小红书模拟器已验证原包加载、系统随机数、五种牌阵入口、三张抽牌及逐位解读。');
+    console.log('模拟器已验证发布包、系统随机数、19 种牌阵入口、时间线逐位解读及跨年十二牌对照。');
   } catch (error) {
     if (page) await page.screenshot({path: path.join(out, 'host-error.png')}).catch(() => {});
     if (errors.length) console.error('页面错误', errors);

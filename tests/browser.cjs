@@ -214,7 +214,7 @@ async function check(browser, width, height) {
       await browseElements(page);
     }
     assert.deepEqual(errors, []);
-    console.log(width + '×' + height, width===390 ? '五种牌阵、手抽与补抽、逐位解读、牌典、记录和随机源异常通过' : '离线抽牌和解读通过');
+    console.log(width + '×' + height, width===390 ? '五种常用牌阵、手抽与补抽、逐位解读、牌典、记录和随机源异常通过' : '离线抽牌和解读通过');
   } catch (error) {
     await snap(page, 'error').catch(()=>{});
     console.error(width + '×' + height, errors);

@@ -42,6 +42,7 @@ function changeTopic(button) {
     panel.innerHTML = bookTopics(index,side);
   } else {
     readingTheme = n;
+    current.theme = n;
     panel.innerHTML = topicPanel(index,side);
   }
   panel.querySelector('[aria-pressed=true]').focus({preventScroll:true});

@@ -50,9 +50,10 @@ function home() {
       ${halo()}<span class="gallery"></span>
     </button>
     <section class="controls">
-      <div class="divider pick-title">选择牌阵</div>
+      <div class="browse-line"><span>常用牌阵</span>
+        <button data-do="catalog" aria-haspopup="dialog">${icon('grid')}全部牌阵 <b>${SPREADS.length}</b>${icon('right')}</button></div>
       <nav aria-label="选择牌阵">
-        ${SPREADS.map((s,i) => `<button data-spread="${i}" aria-label="${s.name}，${s.roles.length}张">
+        ${SPREADS.slice(0,5).map((s,i) => `<button data-spread="${i}" aria-label="${s.name}">
           ${diagram(s)}<span>${s.short}</span></button>`).join('')}
       </nav>
       <div class="selected" aria-live="polite"></div>
@@ -60,19 +61,6 @@ function home() {
       <button class="note" data-do="about">${icon('info')}仅供娱乐与自我探索</button>
     </section>`);
   choose(selected);
-}
-
-function choose(i) {
-  selected = i;
-  const s = SPREADS[i];
-  const images = app.querySelector('.gallery');
-  images.className = 'gallery ' + s.id;
-  images.innerHTML = s.points.map(([x,y,a],j) =>
-    `<i style="--x:${x}%;--y:${y}%;--angle:${a}deg;--j:${j}"><b></b></i>`).join('');
-  app.querySelectorAll('[data-spread]').forEach((b,j) => b.setAttribute('aria-pressed',j===i));
-  app.querySelector('.selected').innerHTML = `
-    <h2>${icon('star')}${s.name}<span>${s.roles.length} 张</span>${icon('star')}</h2>
-    <p>${s.roles.map(r=>r[0]).join('<em>·</em>')}</p>`;
 }
 
 function start() {
@@ -83,8 +71,8 @@ function start() {
     notify(err.message);
     return;
   }
-  current = {spread:selected, cards:[], deck:cards};
-  const s = SPREADS[selected];
+  const s = chosenSpread();
+  current = {spread:selected, layout:s, cards:[], deck:cards};
   render('draw', `${secondaryNav(s.name)}
     <div class="intro">${s.hint}</div>
     <div id="positions"></div>
@@ -101,7 +89,7 @@ function start() {
 }
 
 function layout(done) {
-  const s = SPREADS[current.spread];
+  const s = current.layout;
   const slots = s.points.map(([x,y],i) => {
     const item = current.cards[i];
     const role = s.roles[i][0];
@@ -109,16 +97,21 @@ function layout(done) {
     const art = item ? face(item) : `<span class="outline">${i+1}</span>`;
     const caption = `<span class="role">${role}${item ? elementTag(elementOf(item.index)) : ''}</span>`;
     const style = `style="--x:${x}%;--y:${y}%"`;
-    if (!done) return `<div class="slot ${i===current.cards.length?'next':''}" ${style}>${art}${caption}</div>`;
-    return `<button class="slot" ${style} data-slot="${i}" aria-pressed="false">
-      ${art}${caption}<span class="legend">${data.name} · ${data.orientation}</span>
+    const slotType = s.cross && i===1 ? 'slot across' : 'slot';
+    const image = `<span class="mini-art">${art}${item && s.rows ? `<small class="order">${i+1}</small>` : ''}</span>`;
+    if (!done) return `<div class="${slotType} ${i===current.cards.length?'next':''}" ${style}>${image}${caption}${s.axis?`<span class="axis-number">${i+1} / 7</span>`:''}</div>`;
+    const desc=`第 ${i+1} 张，${role}，${data.name}${data.orientation}，${ELEMENTS[elementOf(item.index)].name}元素`;
+    return `<button class="${slotType}" ${style} data-slot="${i}" aria-label="${desc}" aria-pressed="false">
+      ${image}${caption}<span class="legend">${data.name} · ${data.orientation}</span>
+      <small class="slot-keys">${data.keys}</small>
     </button>`;
   });
-  return `<div class="layout ${s.id}">${slots.join('')}</div>`;
+  const type=s.roles.length===1 ? 'one' : s.id==='yesno' ? 'time' : s.id;
+  return `<div class="layout ${type} ${s.rows?'mapped rows-'+s.rows:''}">${positionLines(s)}${slots.join('')}</div>`;
 }
 
 function showProgress() {
-  const s = SPREADS[current.spread];
+  const s = current.layout;
   const n = current.cards.length;
   const [role,scope] = s.roles[n];
   const positions = document.getElementById('positions');
@@ -129,7 +122,7 @@ function showProgress() {
 }
 
 function pick(target) {
-  const count = SPREADS[current.spread].roles.length;
+  const count = current.layout.roles.length;
   if (target) {
     const index = Number(target.dataset.pick);
     if (!current.deck[index]) return;
@@ -142,7 +135,7 @@ function pick(target) {
     current.cards.push(...current.deck.filter(Boolean).slice(0, count - current.cards.length));
   }
   if (current.cards.length < count) return showProgress();
-  const result = {spread:current.spread, cards:current.cards, time:new Date()};
+  const result = {spread:current.spread,layout:current.layout,cards:current.cards,time:new Date(),theme:current.layout.theme||0};
   recent.unshift(result);
   if (recent.length > 20) recent.pop();
   showResult(result);
@@ -151,12 +144,16 @@ function pick(target) {
 function showResult(result) {
   current = result;
   selected = current.spread;
-  const s = SPREADS[selected];
+  const s = current.layout;
+  spreadOptions.set(selected,s.option);
+  readingTheme=current.theme;
   render('result', `${secondaryNav(s.name)}
-    <p class="intro">${current.cards.length>1?'点选牌面，查看对应牌位的解读':'这一张，留给今天的自己'}</p>
+    ${resultTools(s)}
     ${layout(true)}
+    ${s.id==='yesno' ? `<div class="answer"><strong>${answerFor(current.cards[0])}</strong><span>按首张牌义归类，仅供娱乐</span></div>` : ''}
     ${elementBar(current.cards)}
     <article id="reading" aria-live="polite"></article>
+    ${current.cards.length>1 ? `<button data-do="backToLayout" class="back-layout">${icon('up')}返回牌阵</button>` : ''}
     <div class="actions"><button data-do="home">换个牌阵</button>
       <button data-do="start">${icon('again')}再抽一次</button></div>
     <button class="note" data-do="about">${icon('info')}仅供娱乐与自我探索</button>`);
@@ -164,7 +161,7 @@ function showResult(result) {
 }
 
 function selectSlot(index) {
-  const s = SPREADS[current.spread];
+  const s = current.layout;
   const count = current.cards.length;
   app.querySelectorAll('[data-slot]').forEach((b,i) => b.setAttribute('aria-pressed',i===index));
   const item = current.cards[index];
@@ -199,7 +196,8 @@ function openSheet(title, inner, type) {
 
 function about() {
   openSheet('关于小小塔罗', `<div class="help">
-    <h3>怎么抽牌</h3><p>选择牌阵，想好一个具体问题。开始后，左右滑动牌堆，按提示点牌。也可以一次抽完。点选结果中的牌面切换解读，点牌名放大查看正逆位。用「四元素」查看分布和两张牌的关系。切换爱情、事业等主题时，牌阵保持不变。</p>
+    <h3>怎么选择牌阵</h3><p>点「全部牌阵」按用途筛选。点当前牌阵名称，先看示例问题和每个位置的读法。时间之流和是非牌阵可以换读法，年度牌阵可以指定起始月。牌阵设计参考 Taluo.net，并为手机布局和自我探索做了调整。</p>
+    <h3>怎么抽牌</h3><p>想好一个具体问题。开始后，左右滑动牌堆，按提示点牌。也可以一次抽完。点选结果中的牌面切换解读，点牌名放大查看正逆位。用「列表」看全阵的牌名与方向，用「四元素」查看分布和两张牌的关系。切换爱情、事业等主题时，牌阵保持不变。</p>
     <h3>如何查看元素</h3><p>点「牌典」里的火、水、风、土，就能同时查看该元素的大牌和小牌。在抽牌结果中先选一张牌，点「四元素」，再选另一张牌进行对照。宫廷牌随花色，逆位保留原元素。</p>
     <h3>如何洗牌</h3><p>每次开始都用系统随机源，给 78 张牌各打四次随机分，按平均分排序。同分就重新洗牌。每张牌的正逆位独立随机决定，同一局内不会重复抽到同一张牌。</p>
     <h3>牌面与牌义</h3><p>牌面采用 Pamela Colman Smith 绘制的 1909 年韦特牌，图片来自 Taro’s Tarot。牌义参考「塔罗中国」公开资料，结合牌位编写了提问与建议。小牌逆位、情境解读和建议为原创延伸。</p>
@@ -210,7 +208,8 @@ function about() {
 function historyPanel() {
   const time = d => [d.getHours(),d.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
   const rows = recent.map((r,i) => `<button class="record" data-record="${i}">
-    ${face(r.cards[0])}<span><b>${SPREADS[r.spread].name}</b><small>${time(r.time)}</small>
+    ${face(r.cards[0])}<span><b>${r.layout.name}</b><small>${time(r.time)}</small>
+    ${r.layout.label?`<span>${r.layout.label}</span>`:''}
     <span>${r.cards.map(c=>CARDS[c.index].name).join(' · ')}</span></span>${icon('right')}</button>`);
   openSheet('抽牌记录', `<p class="muted">只保留本次打开期间最近 20 次记录</p>
     ${rows.join('') || '<p class="empty">还没有抽牌记录。<br>选一个牌阵，抽出第一张牌吧。</p>'}`);
@@ -255,8 +254,14 @@ function closeSheet() {
 
 const commands = {
   start, deal:start, home, elements:()=>openElements(), book:()=>book(false), about, history:historyPanel,
+  catalog:()=>catalog(), guide:spreadGuide, guided:()=>{closeSheet();start();}, switchView,
+  toPair:()=>compareWith(),
+  backToLayout:()=>document.getElementById('tools').scrollIntoView({block:'start'}),
   auto:()=>pick(null), close:closeSheet, return:()=>book(true)
 };
+sheet.addEventListener('change',e=>{
+  if (e.target.id==='month') setSpreadOption(Number(e.target.value));
+});
 document.addEventListener('click', e => {
   if (e.target === sheet) {
     const r = sheet.getBoundingClientRect();
@@ -266,17 +271,15 @@ document.addEventListener('click', e => {
   if (!b || !b.isConnected || b.disabled) return;
   const d = b.dataset;
   if (d.do) commands[d.do]();
+  else if ('choose' in d) { closeSheet(); choose(Number(d.choose)); }
+  else if ('filter' in d) catalog(Number(d.filter));
+  else if ('option' in d) setSpreadOption(Number(d.option));
   else if ('spread' in d) choose(Number(d.spread));
   else if ('pick' in d) pick(b);
-  else if ('slot' in d) selectSlot(Number(d.slot));
+  else if ('slot' in d) { selectSlot(Number(d.slot)); revealReading(); }
   else if ('topic' in d) changeTopic(b);
-  else if ('jump' in d) { closeSheet(); selectSlot(Number(d.jump)); }
-  else if ('versus' in d) {
-    const base = Number(app.querySelector('[data-slot][aria-pressed=true]').dataset.slot);
-    const box = document.getElementById('pairing');
-    box.innerHTML = comparison(current.cards,SPREADS[current.spread],base,Number(d.versus));
-    box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-  }
+  else if ('jump' in d) { closeSheet(); selectSlot(Number(d.jump)); revealReading(); }
+  else if ('versus' in d) compareWith(Number(d.versus));
   else if ('step' in d) selectSlot(Number(d.step));
   else if ('group' in d) { bookTab = Number(d.group); bookElement = null; book(false); }
   else if ('element' in d) { bookElement = Number(d.element); book(false); }
@@ -285,11 +288,18 @@ document.addEventListener('click', e => {
 });
 
 // 全屏小工具的状态栏、胶囊菜单由宿主绘制，普通浏览器沿用 CSS 安全区。
+function fitDrawControls() {
+  const style=getComputedStyle(app);
+  const available=innerHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  document.documentElement.classList.toggle('compact',available<810);
+}
+
 async function measureWindow() {
   const api = window.xhs && window.xhs.miniTool;
-  if (!api) return;
+  if (!api) return fitDrawControls();
   const root = document.documentElement;
   root.classList.add('host');
+  fitDrawControls();
   try {
     const info = await api.getWindowInfo();
     const menu = info.menuButtons || {};
@@ -299,6 +309,7 @@ async function measureWindow() {
     if (top>0 && top<innerHeight/2) root.style.setProperty('--host-top', top+'px');
     if (area.bottom>0) root.style.setProperty('--host-bottom', Math.max(0,innerHeight-area.bottom)+'px');
   } catch (err) { /* 旧版宿主使用注入的 CSS 安全区和菜单预留高度。 */ }
+  fitDrawControls();
 }
 measureWindow();
 window.addEventListener('resize',measureWindow);

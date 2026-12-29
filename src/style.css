@@ -68,8 +68,6 @@ header h1 { font:400 28px/1.1 var(--brush); letter-spacing:1px; color:var(--gold
 .gallery.inner { width:56% }
 .gallery.inner i { width:36% }
 .controls { width:min(100%,410px); margin:0 auto; padding-top:4px }
-.pick-title { font-size:13px; letter-spacing:.18em; color:var(--soft); text-shadow:0 1px 4px #100519 }
-.pick-title:before,.pick-title:after { max-width:82px }
 nav { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px auto 0 }
 nav button {
   flex-direction:column; gap:2px; padding:6px 0 8px; background:#24172ecc;
@@ -128,7 +126,7 @@ nav [aria-pressed=true] .layout-icon { color:#ffd99c; fill:#ffcd8d54 }
 .slot[aria-pressed=true] .card-face { outline:2px solid var(--gold); outline-offset:2px; box-shadow:0 0 18px #ffcb7680 }
 .slot[aria-pressed=true] .role { color:var(--gold); font-weight:700 }
 .draw .layout { margin-block:12px }
-.draw .layout:not(.time):not(.one) { height:calc(var(--size) * 3.53 + 85px) }
+.draw .layout:not(.time):not(.one):not(.mapped) { height:calc(var(--size) * 3.53 + 85px) }
 .draw .intro { margin-bottom:auto }
 .draw .role { margin-top:6px }
 .drawing { margin:auto auto 0; width:100%; padding-bottom:22px }
@@ -270,7 +268,7 @@ dialog::backdrop { background:#0a0513b8; backdrop-filter:blur(5px) }
 }
 @media(max-height:625px) {
   .host .hero { width:min(82vw,30vh) }
-  .host .pick-title,.host .brand .divider { display:none }
+  .host .brand .divider { display:none }
   .host .selected h2 { font-size:18px }
   .host .selected p { margin-top:2px }
 }
@@ -311,7 +309,7 @@ dialog[open] { display:block; overflow-y:auto }
 .element-row p { margin:5px 0 0; color:#cabcd0; font-size:14px }
 .elements p { line-height:1.7; font-size:14px }
 .comparison h3 { margin-block:18px 10px }
-.compare-buttons { display:flex; gap:4px }
+.compare-buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(22%,75px),1fr)); gap:4px }
 .compare-buttons button { flex:1; min-height:38px; font-size:14px; background:#35233d; border:1px solid transparent; border-radius:8px }
 .compare-buttons button[aria-pressed=true] { background:#604139; border-color:#b69361; color:var(--gold) }
 .relation { margin:10px 0 4px; font-size:14px }

@@ -46,7 +46,7 @@ async function renderPromotion(page) {
     const header = document.querySelector('header');
     const controls = document.querySelector('.controls');
     header.remove();
-    controls.innerHTML='<div class="sending">五种牌阵　·　四元素分析</div><div class="subtitle">78 张像素塔罗牌　正逆位解读</div>';
+    controls.innerHTML=`<div class="sending">${SPREADS.length} 种牌阵　·　四元素分析</div><div class="subtitle">78 张像素塔罗牌　正逆位解读</div>`;
     await document.fonts.ready;
   });
   await page.addStyleTag({content:`

@@ -11,13 +11,14 @@ const read = (...p) => fs.readFileSync(path.join(root,...p));
 const source = name => read('src',name).toString().replace(/\r\n/g,'\n');
 const dist = path.join(root,'dist');
 const files = {};
-const scripts = ['cards.js','shuffle.js','spreads.js','art.js','elements.js','topics.js','app.js'];
+const scripts = ['cards.js','shuffle.js','spreads.js','art.js','elements.js','topics.js','catalog.js','app.js'];
 const data = (name,mime) => 'data:'+mime+';base64,'+files[name].toString('base64');
 
 function includeFonts() {
   // 上游按 Unicode 分片。只带封面、牌阵名和弹窗标题用到的原始分片。
   const directory = 'node_modules/@fontsource/ma-shan-zheng';
-  const glyphs = [...'小小塔罗时间之流每日一牌关系之镜选择之径内在罗盘关于抽牌记录塔罗牌典'];
+  const names = require('node:vm').runInNewContext(source('spreads.js')+';SPREADS.map(s=>s.name).join("")');
+  const glyphs = [...'小小塔罗关于抽牌记录塔罗牌典全部牌阵十九种四元素分析'+names];
   const rules = read(directory,'400.css').toString().match(/@font-face\s*\{[^}]+\}/g);
   const chosen = [];
   for (const rule of rules) {
@@ -83,7 +84,7 @@ function assemble() {
     assert.doesNotMatch(js,/\b(fetch|XMLHttpRequest|WebSocket|eval|localStorage|sessionStorage|ai_chat|rewardAuthor|submitScore|getRankList|getMyRank)\b|new Function/);
     files[id] = Buffer.from((id==='art.js'?sources(false):id==='topics.js'?topics:'')+js);
   }
-  const css = includeFonts()+'\n'+source('style.css').replace(/\.png/g,'.webp');
+  const css = [includeFonts(),source('style.css'),source('catalog.css')].join('\n').replace(/\.png/g,'.webp');
   const html = source('index.html');
   files['style.css'] = Buffer.from(css);
   files['index.html'] = Buffer.from(html);

@@ -1,6 +1,10 @@
 'use strict';
 
 const ART = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',
+  up:'<path d="m6 13 6-6 6 6M12 7v14M5 3h14"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
   book: '<path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 12l3 .5M15 10l3-.5M15 13l3-.5"/>',
   clock: '<path d="M3.5 11A8.8 8.8 0 1 1 5 17M3 5v6h5M12 7v5l3 2"/>',
   left: '<path d="m14.5 5-7 7 7 7"/>',
@@ -18,10 +22,30 @@ function icon(key) {
 }
 
 function diagram(spread) {
-  const boxes = spread.points.map(([x,y]) =>
-    `<rect x="${x * .42 - 4}" y="${y * .52 - 7}" width="8" height="14" rx="1.5"/>`
-  ).join('');
-  return `<svg class="layout-icon" aria-hidden="true" viewBox="0 4 42 44" stroke="currentColor" stroke-width="1.8" fill="none">${boxes}</svg>`;
+  const w=spread.axis ? 5 : spread.rows===4 ? 6.6 : spread.rows===3 ? 8 : 10;
+  const h=spread.axis ? 6.5 : w*1.55;
+  const boxes=spread.points.map(([x,y],i)=>{
+    const angle=spread.cross && i===1 ? 90 : 0;
+    return `<rect transform="translate(${x*.56} ${y*.6}) rotate(${angle})" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="1.6"/>`;
+  }).join('');
+  const lines=(spread.path||[]).map(path=>{
+    const coords=path.map(n=>{
+      const [x,y]=spread.points[n-1];
+      return (x*.56)+','+(y*.6);
+    }).join(' ');
+    return `<polyline points="${coords}" opacity=".42" stroke-width="1.2" fill="none"/>`;
+  }).join('');
+  return `<svg class="layout-icon" aria-hidden="true" viewBox="-2 -1 60 62" stroke="currentColor" stroke-width="${spread.rows ? 1.65 : 2.1}" fill="none">${lines}${boxes}</svg>`;
+}
+
+function positionLines(spread) {
+  if (!spread.path) return '';
+  const lines = spread.path.map(group=>{
+    const coords = group.map(n=>spread.points[n-1].slice(0,2).join(',')).join(' ');
+    return `<polyline points="${coords}" vector-effect="non-scaling-stroke"/>`;
+  });
+  return `<svg class="position-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"
+    stroke="currentColor" stroke-width="1.2" fill="none">${lines.join('')}</svg>`;
 }
 
 function halo() {
